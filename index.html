@@ -93,7 +93,6 @@
             <div class="glass-panel w-full max-w-sm rounded-[2.5rem] p-8 shadow-2xl relative z-10 text-center">
                 <!-- Logo -->
                 <div class="w-28 h-28 bg-white rounded-full flex items-center justify-center shadow-xl mx-auto mb-5 border-[3px] border-pink-100 p-1">
-                    <!-- LOGO GOW -->
                     <img :src="appLogo" class="w-full h-full object-contain rounded-full">
                 </div>
 
@@ -155,7 +154,7 @@
 
                 <div class="flex gap-2 flex-shrink-0 mt-1">
                     <!-- Settings Button -->
-                    <button @click="openChangePinModal" class="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition text-pink-50 backdrop-blur-sm border border-white/10">
+                    <button @click="openSettingsMenu" class="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition text-pink-50 backdrop-blur-sm border border-white/10">
                         <i class="fas fa-cog text-sm"></i>
                     </button>
                     <!-- Logout Button -->
@@ -341,7 +340,8 @@
                             </div>
                             <div>
                                 <h4 class="font-bold text-gray-800 text-sm">{{ member.name }}</h4>
-                                <p class="text-xs text-pink-600 font-medium bg-pink-50 px-2 py-0.5 rounded-md inline-block mt-1">{{ member.role }}</p>
+                                <p v-if="member.fullName" class="text-[11px] text-gray-500 font-medium mt-0.5">{{ member.fullName }}</p>
+                                <p class="text-[10px] text-pink-600 font-medium bg-pink-50 px-2 py-0.5 rounded-md inline-block mt-1">{{ member.role }}</p>
                             </div>
                         </div>
                         <button class="w-8 h-8 rounded-full bg-gray-50 text-gray-400 flex items-center justify-center">
@@ -355,7 +355,7 @@
             <div v-if="activeTab === 'laporan'" class="space-y-6 animate-fade-in mt-4">
                 <div class="text-center mb-4">
                     <h2 class="text-xl font-bold text-gray-800">Cetak Laporan GOW</h2>
-                    <p class="text-xs text-gray-400">Tentukan rentang tanggal laporan</p>
+                    <p class="text-xs text-gray-400">Tentukan rentang tanggal dan kategori laporan</p>
                 </div>
                 
                 <!-- Card Input Range -->
@@ -375,6 +375,51 @@
                                 <i class="fas fa-calendar absolute right-4 top-4 text-gray-400 z-0"></i>
                             </div>
                         </div>
+                        <!-- FILTER MULTI KATEGORI (NEW CUSTOM UI) -->
+                        <div class="relative">
+                            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 block">Filter Kategori (Multi-Select)</label>
+                            <div @click="isFilterDropdownOpen = !isFilterDropdownOpen" class="relative bg-gray-50 rounded-xl border border-gray-200 p-3.5 cursor-pointer flex justify-between items-center">
+                                <span class="text-sm text-gray-700 font-medium truncate pr-4">
+                                    {{ selectedReportCategories.includes('all') ? 'Semua Kategori' : (selectedReportCategories.length > 2 ? selectedReportCategories.length + ' Kategori Terpilih' : selectedReportCategories.join(', ')) }}
+                                </span>
+                                <i class="fas" :class="isFilterDropdownOpen ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                            </div>
+                            
+                            <!-- Custom Dropdown List -->
+                            <transition enter-active-class="transition duration-200 ease-out" enter-from-class="transform scale-95 opacity-0" enter-to-class="transform scale-100 opacity-100" leave-active-class="transition duration-75 ease-in" leave-from-class="transform scale-100 opacity-100" leave-to-class="transform scale-95 opacity-0">
+                                <div v-if="isFilterDropdownOpen" class="absolute z-50 left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-100 max-h-60 overflow-y-auto p-2">
+                                    <!-- Option All -->
+                                    <div @click="toggleReportCategory('all')" class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-5 h-5 rounded border flex items-center justify-center transition" :class="selectedReportCategories.includes('all') ? 'bg-pink-600 border-pink-600 text-white' : 'border-gray-300 text-transparent'">
+                                            <i class="fas fa-check text-[10px]"></i>
+                                        </div>
+                                        <span class="text-sm font-medium text-gray-700">Semua Kategori</span>
+                                    </div>
+                                    
+                                    <div class="my-1 border-t border-gray-100"></div>
+                                    <p class="text-[9px] font-bold text-gray-400 uppercase px-2 py-1">Pemasukan</p>
+                                    
+                                    <div v-for="cat in categories.in" @click="toggleReportCategory(cat)" class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-5 h-5 rounded border flex items-center justify-center transition" :class="selectedReportCategories.includes(cat) ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 text-transparent'">
+                                            <i class="fas fa-check text-[10px]"></i>
+                                        </div>
+                                        <span class="text-sm text-gray-700">{{ cat }}</span>
+                                    </div>
+
+                                    <div class="my-1 border-t border-gray-100"></div>
+                                    <p class="text-[9px] font-bold text-gray-400 uppercase px-2 py-1">Pengeluaran</p>
+
+                                    <div v-for="cat in categories.out" @click="toggleReportCategory(cat)" class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                        <div class="w-5 h-5 rounded border flex items-center justify-center transition" :class="selectedReportCategories.includes(cat) ? 'bg-rose-500 border-rose-500 text-white' : 'border-gray-300 text-transparent'">
+                                            <i class="fas fa-check text-[10px]"></i>
+                                        </div>
+                                        <span class="text-sm text-gray-700">{{ cat }}</span>
+                                    </div>
+                                </div>
+                            </transition>
+                            <!-- Overlay to close dropdown -->
+                            <div v-if="isFilterDropdownOpen" @click="isFilterDropdownOpen = false" class="fixed inset-0 z-40 cursor-default"></div>
+                        </div>
                     </div>
 
                     <!-- Info Box -->
@@ -383,11 +428,15 @@
                             <i class="fas fa-info text-[10px] text-pink-700"></i>
                         </div>
                         <div>
-                            <h4 class="font-bold text-pink-800 text-xs mb-1">Info Periode</h4>
+                            <h4 class="font-bold text-pink-800 text-xs mb-1">Info Periode & Filter</h4>
                             <p class="text-[11px] text-pink-700 leading-relaxed">
                                 Data yang dicetak adalah transaksi mulai dari <span class="font-bold">{{ formatDateFull(reportStartDate) }}</span> sampai <span class="font-bold">{{ formatDateFull(reportEndDate) }}</span>.
                             </p>
-                            <p class="text-[10px] text-pink-600 mt-1 italic">Total Data: {{ transactionsForReport.length }} Transaksi</p>
+                            <div class="mt-2 flex flex-wrap gap-1">
+                                <span v-if="selectedReportCategories.includes('all')" class="text-[9px] bg-pink-200 text-pink-800 px-2 py-0.5 rounded-md font-bold">Semua Kategori</span>
+                                <span v-else v-for="cat in selectedReportCategories" class="text-[9px] bg-white text-pink-600 border border-pink-200 px-2 py-0.5 rounded-md">{{ cat }}</span>
+                            </div>
+                            <p class="text-[10px] text-pink-600 mt-2 italic font-medium">Total Data: {{ transactionsForReport.length }} Transaksi</p>
                         </div>
                     </div>
                 </div>
@@ -406,7 +455,7 @@
                 </div>
 
                 <div v-if="transactionsForReport.length === 0" class="text-center text-xs text-rose-500 mt-2">
-                    <i class="fas fa-exclamation-circle mr-1"></i> Tidak ada transaksi pada rentang tanggal ini.
+                    <i class="fas fa-exclamation-circle mr-1"></i> Tidak ada transaksi pada rentang tanggal/kategori ini.
                 </div>
             </div>
 
@@ -454,7 +503,7 @@
                     <div>
                         <label class="text-xs font-bold text-gray-500 uppercase mb-2 block">Kategori</label>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" v-for="cat in (formType === 'in' ? categoriesIn : categoriesOut)" 
+                            <button type="button" v-for="cat in (formType === 'in' ? categories.in : categories.out)" 
                                 @click="form.category = cat"
                                 :class="form.category === cat ? (formType === 'in' ? 'bg-emerald-600 text-white shadow-md' : 'bg-rose-600 text-white shadow-md') : 'bg-gray-100 text-gray-600'"
                                 class="px-3 py-2 rounded-lg text-xs font-medium transition border border-transparent">
@@ -464,13 +513,13 @@
                     </div>
 
                     <!-- Input Dinamis -->
-                    <div v-if="formType === 'in' && (form.category.includes('Iuran') || form.category.includes('Sumbangan'))">
+                    <div v-if="formType === 'in' && form.category === 'Iuran Organisasi'">
                         <div class="mb-4">
                             <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Pilih Organisasi / Anggota</label>
                             <div class="relative">
                                 <select v-model="form.tempMemberName" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 pl-4 text-sm focus:ring-2 focus:ring-pink-500 outline-none appearance-none" :required="!isEditMode">
                                     <option disabled value="">Pilih Asal Dana...</option>
-                                    <option v-for="m in members" :value="m.name">{{ m.name }} ({{ m.role }})</option>
+                                    <option v-for="m in members" :value="m.name">{{ m.name }} - {{ m.fullName || 'Anggota' }}</option>
                                 </select>
                                 <i class="fas fa-chevron-down absolute right-4 top-4 text-gray-400 text-xs pointer-events-none"></i>
                             </div>
@@ -565,12 +614,21 @@
                         </div>
                     </div>
 
+                    <!-- FIELD 1: Nama Organisasi -->
                     <div>
-                        <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Nama Organisasi / Anggota</label>
+                        <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Nama Organisasi</label>
                         <input v-model="memberForm.name" type="text" placeholder="Contoh: DWP Kab. Anambas" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-pink-500 outline-none" required>
                     </div>
+
+                    <!-- FIELD 2: Nama Lengkap (NEW) -->
                     <div>
-                        <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Perwakilan / Jabatan</label>
+                        <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Nama Lengkap</label>
+                        <input v-model="memberForm.fullName" type="text" placeholder="Contoh: Ny. Siti Aminah" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                    </div>
+
+                    <!-- FIELD 3: Jabatan -->
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Jabatan</label>
                         <input v-model="memberForm.role" type="text" placeholder="Contoh: Ketua" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-pink-500 outline-none" required>
                     </div>
 
@@ -586,7 +644,125 @@
         </div>
     </transition>
 
-    <!-- MODAL GANTI PIN -->
+    <!-- ================= NEW MENU PENGATURAN MODAL ================= -->
+    <transition name="slide-up">
+        <div v-if="isSettingsMenuOpen" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white w-full max-w-sm p-6 rounded-3xl shadow-2xl animate-slide-up">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">Pengaturan</h3>
+                    <button @click="isSettingsMenuOpen = false" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 transition">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-3">
+                    <!-- Menu 1: Manajemen Kategori -->
+                    <button @click="openCategoryManager" class="w-full flex items-center justify-between p-4 bg-pink-50 rounded-2xl border border-pink-100 hover:bg-pink-100 transition group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-pink-600 shadow-sm">
+                                <i class="fas fa-tags"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-bold text-pink-900">Manajemen Kategori</p>
+                                <p class="text-[10px] text-pink-700">Tambah/Edit Kategori Keuangan</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-pink-300 group-hover:text-pink-600 transition"></i>
+                    </button>
+
+                    <!-- Menu 2: Ganti PIN -->
+                    <button @click="openChangePinModal" class="w-full flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:bg-gray-100 transition group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-600 shadow-sm">
+                                <i class="fas fa-key"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-bold text-gray-800">Keamanan & PIN</p>
+                                <p class="text-[10px] text-gray-500">Ubah PIN Akses Aplikasi</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-300 group-hover:text-gray-600 transition"></i>
+                    </button>
+                </div>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-[10px] text-gray-400">Versi Aplikasi 1.2.0 (GOW Anambas)</p>
+                </div>
+            </div>
+        </div>
+    </transition>
+
+    <!-- ================= NEW CATEGORY MANAGER MODAL ================= -->
+    <transition name="slide-up">
+        <div v-if="isCategoryManagerOpen" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white w-full max-w-md p-6 rounded-3xl shadow-2xl animate-slide-up h-[80vh] flex flex-col">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-4 flex-shrink-0">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800">Kelola Kategori</h3>
+                        <p class="text-[10px] text-gray-400">Data Terkunci jika sudah digunakan</p>
+                    </div>
+                    <button @click="isCategoryManagerOpen = false" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex bg-gray-100 p-1 rounded-xl mb-4 flex-shrink-0">
+                    <button @click="categoryManagerTab = 'in'" :class="categoryManagerTab === 'in' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-400'" class="flex-1 py-2 rounded-lg text-xs font-bold transition duration-200">Pemasukan</button>
+                    <button @click="categoryManagerTab = 'out'" :class="categoryManagerTab === 'out' ? 'bg-white text-rose-600 shadow-sm' : 'text-gray-400'" class="flex-1 py-2 rounded-lg text-xs font-bold transition duration-200">Pengeluaran</button>
+                </div>
+
+                <!-- Input New -->
+                <div class="flex gap-2 mb-4 flex-shrink-0">
+                    <input v-model="newCategoryName" type="text" placeholder="Nama Kategori Baru..." class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pink-500">
+                    <button @click="addNewCategory" class="bg-pink-600 text-white w-10 rounded-xl flex items-center justify-center shadow-lg shadow-pink-200 hover:bg-pink-700 transition active:scale-95 flex-shrink-0" type="button">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+
+                <!-- List Categories -->
+                <div class="overflow-y-auto flex-grow no-scrollbar space-y-2 pr-1">
+                    <div v-for="(cat, index) in displayedCategories" :key="cat" 
+                        class="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-white shadow-sm transition-all duration-300">
+                        
+                        <!-- If editing this category -->
+                        <div v-if="editingCategoryName === cat && editingCategoryType === categoryManagerTab" class="flex-1 flex gap-2 mr-2 animate-fade-in">
+                             <input v-model="tempEditName" type="text" class="w-full bg-gray-50 border border-pink-300 ring-2 ring-pink-100 rounded-lg px-2 py-1 text-sm outline-none">
+                             <button @click="saveEditedCategory(index)" class="text-emerald-500 hover:bg-emerald-50 w-8 h-8 rounded flex items-center justify-center flex-shrink-0"><i class="fas fa-check"></i></button>
+                             <button @click="cancelEditCategory" class="text-red-500 hover:bg-red-50 w-8 h-8 rounded flex items-center justify-center flex-shrink-0"><i class="fas fa-times"></i></button>
+                        </div>
+
+                        <!-- Normal Display -->
+                        <div v-else class="flex items-center gap-3 flex-1 overflow-hidden">
+                            <div class="w-2 h-2 rounded-full flex-shrink-0" :class="categoryManagerTab === 'in' ? 'bg-emerald-500' : 'bg-rose-500'"></div>
+                            <span class="text-sm font-medium text-gray-700 truncate">{{ cat }}</span>
+                        </div>
+
+                        <!-- Actions -->
+                        <div v-if="!(editingCategoryName === cat && editingCategoryType === categoryManagerTab)" class="flex items-center gap-1 flex-shrink-0">
+                            <!-- IF USED: LOCKED -->
+                            <div v-if="isCategoryUsed(cat)" class="flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-lg text-gray-400 cursor-not-allowed select-none" title="Kategori digunakan dalam transaksi">
+                                <i class="fas fa-lock text-[10px]"></i>
+                                <span class="text-[9px] font-bold">Terkunci</span>
+                            </div>
+                            <!-- ELSE: EDIT/DELETE -->
+                            <div v-else class="flex gap-1">
+                                <button @click.stop="startEditCategory(cat)" class="w-8 h-8 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center hover:bg-blue-100 transition active:scale-90" type="button">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button @click.stop="deleteCategory(index)" class="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100 transition active:scale-90" type="button">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </transition>
+
+    <!-- MODAL GANTI PIN (Existing) -->
     <transition name="slide-up">
         <div v-if="isChangePinModalOpen" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <div class="bg-white w-full max-w-sm p-6 rounded-3xl shadow-2xl animate-slide-up">
@@ -679,9 +855,24 @@
             const storedPin = ref("123456"); // Default
             const isPinError = ref(false);
             
-            // Change PIN State
+            // Settings & Modals
+            const isSettingsMenuOpen = ref(false);
             const isChangePinModalOpen = ref(false);
             const pinForm = ref({ old: '', new: '', confirm: '' });
+
+            // --- CATEGORY MANAGEMENT STATE ---
+            const isCategoryManagerOpen = ref(false);
+            const categoryManagerTab = ref('in');
+            const newCategoryName = ref('');
+            const editingCategoryType = ref(null);
+            const editingCategoryName = ref('');
+            const tempEditName = ref('');
+            
+            // Dynamic Categories
+            const categories = ref({
+                in: ['Iuran Organisasi', 'Hibah Pemda', 'Usaha Organisasi', 'Lainnya'],
+                out: ['Kegiatan Sosial', 'Operasional Sekretariat', 'Rapat Koordinasi', 'Perjalanan Dinas', 'Lainnya']
+            });
 
             // --- STATE UTAMA ---
             const activeTab = ref('home');
@@ -698,7 +889,7 @@
             });
             
             const isEditMemberMode = ref(false);
-            const memberForm = ref({ id: null, name: '', role: '', photo: null });
+            const memberForm = ref({ id: null, name: '', fullName: '', role: '', photo: null });
             
             const searchQuery = ref('');
             const filterType = ref('all');
@@ -709,23 +900,23 @@
             const toInputDate = (date) => date.toISOString().slice(0, 10);
             const reportStartDate = ref(toInputDate(firstDayOfMonth));
             const reportEndDate = ref(toInputDate(today));
+            
+            // NEW STATE FOR REPORT CATEGORY FILTER (MULTI-SELECT)
+            const selectedReportCategories = ref(['all']); // Default All
+            const isFilterDropdownOpen = ref(false);
 
-            // --- DATA DUMMY (GOW Context) ---
+            // --- DATA DUMMY (Updated with fullName) ---
             const members = ref([
-                { id: 1, name: 'DWP Kab. Kep. Anambas', role: 'Anggota', photo: null },
-                { id: 2, name: 'Persit Kartika Chandra', role: 'Anggota', photo: null },
-                { id: 3, name: 'Ibu Bupati', role: 'Penasehat', photo: null },
-                { id: 4, name: 'Ny. Ketua GOW', role: 'Ketua', photo: null },
+                { id: 1, name: 'DWP Kab. Kep. Anambas', fullName: 'Ny. Hj. Fulanah', role: 'Anggota', photo: null },
+                { id: 2, name: 'Persit Kartika Chandra', fullName: 'Ny. Persit', role: 'Anggota', photo: null },
+                { id: 3, name: 'Ibu Bupati', fullName: 'Ny.Sinta Aneng', role: 'Penasehat', photo: null },
+                { id: 4, name: 'Ketua GOW', fullName: 'Ny. Kustiorini', role: 'Ketua', photo: null },
             ]);
             
             const transactions = ref([
                 { id: 1716345129543, date: '2025-05-21', type: 'in', category: 'Iuran Organisasi', description: 'DWP Kab. Anambas (Iuran Tahunan)', amount: 500000, proofPhoto: null },
                 { id: 1716256782109, date: '2025-05-20', type: 'out', category: 'Kegiatan Sosial', description: 'Santunan Anak Yatim', amount: 1500000, proofPhoto: null },
             ]);
-
-            // --- KATEGORI DISESUAIKAN UNTUK GOW ---
-            const categoriesIn = ['Iuran Organisasi', 'Hibah Pemda', 'Sumbangan Donatur', 'Usaha Organisasi', 'Lainnya'];
-            const categoriesOut = ['Kegiatan Sosial', 'Operasional Sekretariat', 'Rapat Koordinasi', 'Perjalanan Dinas', 'Lainnya'];
 
             // --- COMPUTED PROPERTIES ---
             const saldo = computed(() => transactions.value.reduce((acc, t) => t.type === 'in' ? acc + t.amount : acc - t.amount, 0));
@@ -762,13 +953,86 @@
 
                 return transactions.value.filter(t => {
                     const tDate = new Date(t.date);
-                    return tDate >= start && tDate <= end;
+                    const dateMatch = tDate >= start && tDate <= end;
+                    const categoryMatch = selectedReportCategories.value.includes('all') || selectedReportCategories.value.includes(t.category);
+                    return dateMatch && categoryMatch;
                 }).sort((a, b) => new Date(a.date) - new Date(b.date)); 
             });
             
+            // Computed for Category Manager (Fixes reactivity issue)
+            const displayedCategories = computed(() => {
+                return categories.value[categoryManagerTab.value];
+            });
+
             const isDefaultPin = computed(() => storedPin.value === '123456');
 
-            // --- AUTH METHODS (Updated Keys for GOW) ---
+            // --- CATEGORY MANAGEMENT LOGIC (FIXED) ---
+            const openSettingsMenu = () => isSettingsMenuOpen.value = true;
+            
+            const openCategoryManager = () => {
+                isSettingsMenuOpen.value = false;
+                isCategoryManagerOpen.value = true;
+                cancelEditCategory();
+            };
+
+            const isCategoryUsed = (catName) => {
+                return transactions.value.some(t => t.category === catName);
+            };
+
+            const addNewCategory = () => {
+                const name = newCategoryName.value.trim();
+                if(!name) return;
+                
+                const list = categories.value[categoryManagerTab.value];
+                if(list.includes(name)) {
+                    alert("Kategori dengan nama ini sudah ada!");
+                    return;
+                }
+                
+                list.push(name);
+                newCategoryName.value = '';
+                saveData();
+            };
+
+            const deleteCategory = (index) => {
+                const list = categories.value[categoryManagerTab.value];
+                const cat = list[index];
+                
+                if(isCategoryUsed(cat)) {
+                    alert("Kategori ini tidak dapat dihapus karena sudah digunakan dalam transaksi.");
+                    return;
+                }
+                
+                if(confirm(`Hapus kategori "${cat}"?`)) {
+                    list.splice(index, 1);
+                    saveData();
+                }
+            };
+
+            const startEditCategory = (catName) => {
+                editingCategoryType.value = categoryManagerTab.value;
+                editingCategoryName.value = catName;
+                tempEditName.value = catName;
+            };
+
+            const cancelEditCategory = () => {
+                editingCategoryType.value = null;
+                editingCategoryName.value = '';
+                tempEditName.value = '';
+            };
+
+            const saveEditedCategory = (index) => {
+                const newName = tempEditName.value.trim();
+                if(!newName) return;
+                
+                // Update
+                categories.value[categoryManagerTab.value][index] = newName;
+                cancelEditCategory();
+                saveData();
+            };
+
+
+            // --- AUTH METHODS ---
             const loadPin = () => {
                 const saved = localStorage.getItem('gow_anambas_pin');
                 if(saved) storedPin.value = saved;
@@ -809,6 +1073,7 @@
 
             // --- CHANGE PIN LOGIC ---
             const openChangePinModal = () => {
+                isSettingsMenuOpen.value = false;
                 pinForm.value = { old: '', new: '', confirm: '' };
                 isChangePinModalOpen.value = true;
             };
@@ -845,9 +1110,10 @@
             const openModal = (type) => {
                 isEditMode.value = false;
                 formType.value = type;
+                const availableCats = type === 'in' ? categories.value.in : categories.value.out;
                 form.value = { 
                     id: null, date: new Date().toISOString().substr(0, 10), 
-                    category: type === 'in' ? categoriesIn[0] : categoriesOut[0], 
+                    category: availableCats[0], 
                     description: '', amount: null,
                     tempMemberName: '', tempUraian: '', proofPhoto: null 
                 };
@@ -863,6 +1129,26 @@
             };
 
             const closeModal = () => isModalOpen.value = false;
+
+            // --- MULTI-SELECT LOGIC ---
+            const toggleReportCategory = (cat) => {
+                if (cat === 'all') {
+                    selectedReportCategories.value = ['all'];
+                } else {
+                    if (selectedReportCategories.value.includes('all')) {
+                        selectedReportCategories.value = [];
+                    }
+                    const index = selectedReportCategories.value.indexOf(cat);
+                    if (index === -1) {
+                        selectedReportCategories.value.push(cat);
+                    } else {
+                        selectedReportCategories.value.splice(index, 1);
+                    }
+                    if (selectedReportCategories.value.length === 0) {
+                        selectedReportCategories.value = ['all'];
+                    }
+                }
+            };
 
             const handleProofUpload = (event) => {
                 const file = event.target.files[0];
@@ -888,7 +1174,6 @@
 
             const submitTransaction = () => {
                 let finalDescription = form.value.description;
-                // Logic Updated for GOW context (Organizations paying dues)
                 if (formType.value === 'in' && (form.value.category.includes('Iuran') || form.value.category.includes('Sumbangan'))) {
                     if (!isEditMode.value) {
                         finalDescription = form.value.tempMemberName;
@@ -982,7 +1267,6 @@
                 doc.setTextColor('#ffffff'); doc.setFont("helvetica", "bold"); doc.setFontSize(8.5);
                 doc.text("BUKTI TRANSAKSI", cardX + cardWidth / 2, cardY + 20, { align: "center" });
                 doc.setFont("helvetica", "normal"); doc.setFontSize(7);
-                // UPDATED NAME FOR GOW
                 doc.text("GOW KABUPATEN KEPULAUAN ANAMBAS", cardX + cardWidth / 2, cardY + 25, { align: "center" });
 
                 let y = cardY + headerHeight + 10; doc.setTextColor(textColor);
@@ -1068,7 +1352,7 @@
 
             const openMemberModal = (member = null) => {
                 if (member) { isEditMemberMode.value = true; memberForm.value = { ...member }; } 
-                else { isEditMemberMode.value = false; memberForm.value = { id: null, name: '', role: '', photo: null }; }
+                else { isEditMemberMode.value = false; memberForm.value = { id: null, name: '', fullName: '', role: '', photo: null }; }
                 isMemberModalOpen.value = true;
             };
 
@@ -1098,16 +1382,19 @@
                 }
             };
 
-            // --- STORAGE KEY CHANGED FOR GOW ---
+            // --- STORAGE & DATA MGMT ---
             const saveData = () => {
                 localStorage.setItem('gow_anambas_trans', JSON.stringify(transactions.value));
                 localStorage.setItem('gow_anambas_members', JSON.stringify(members.value));
+                localStorage.setItem('gow_anambas_cats', JSON.stringify(categories.value));
             };
             const loadData = () => {
                 const t = localStorage.getItem('gow_anambas_trans');
                 const m = localStorage.getItem('gow_anambas_members');
+                const c = localStorage.getItem('gow_anambas_cats');
                 if (t) transactions.value = JSON.parse(t);
                 if (m) members.value = JSON.parse(m);
+                if (c) categories.value = JSON.parse(c);
             };
 
             const exportExcel = () => {
@@ -1160,7 +1447,17 @@
                 // UPDATED NAME
                 doc.text("KABUPATEN KEPULAUAN ANAMBAS", textX, 25);
                 doc.setFontSize(9); doc.setTextColor(100);
-                doc.text("Laporan Keuangan & Kas Organisasi", textX, 30);
+                
+                // DYNAMIC REPORT TITLE BASED ON FILTER
+                let reportTitle = "Laporan Keuangan & Kas Organisasi";
+                if (!selectedReportCategories.value.includes('all')) {
+                    if (selectedReportCategories.value.length === 1) {
+                        reportTitle = `Laporan: ${selectedReportCategories.value[0]}`;
+                    } else {
+                        reportTitle = "Laporan Gabungan (Multi-Kategori)";
+                    }
+                }
+                doc.text(reportTitle, textX, 30);
                 
                 doc.setDrawColor(...primaryColor); doc.setLineWidth(0.5);
                 doc.line(15, 38, 195, 38);
@@ -1254,14 +1551,17 @@
                 loadData();
                 loadPin(); 
             });
-
             return {
                 isAuthenticated, enteredPin, isPinError, isDefaultPin, handlePinInput, handleBackspace, logout,
+                isSettingsMenuOpen, openSettingsMenu, openCategoryManager, 
+                isCategoryManagerOpen, categoryManagerTab, newCategoryName, categories, addNewCategory, deleteCategory, isCategoryUsed,
+                startEditCategory, cancelEditCategory, saveEditedCategory, editingCategoryType, editingCategoryName, tempEditName,
                 isChangePinModalOpen, pinForm, openChangePinModal, updatePin,
                 activeTab, isModalOpen, isMemberModalOpen, isEditMode, formType, form, isEditMemberMode, memberForm,
-                transactions, members, searchQuery, filterType, categoriesIn, categoriesOut,
+                transactions, members, searchQuery, filterType, 
                 saldo, pemasukanBulanIni, pengeluaranBulanIni, filteredTransactions, recentTransactions,
-                transactionsForReport, reportStartDate, reportEndDate,
+                transactionsForReport, reportStartDate, reportEndDate, 
+                selectedReportCategories, isFilterDropdownOpen, toggleReportCategory, displayedCategories,
                 formatCurrency, formatNumber, formatDate, formatDateFull, getMonthNameShort, getInitials,
                 openModal, openEditModal, closeModal, submitTransaction, deleteTransaction,
                 openMemberModal, onFileChange, submitMember, deleteMember, exportExcel, exportPDF, printReceipt,
